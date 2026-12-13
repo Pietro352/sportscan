@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Un pronostico per utente (anonimo) e per partita: matches/{partita}/preds/{uid}
+    // Pronostici: un pronostico per utente (anonimo o con account) e per partita: matches/{partita}/preds/{uid}
     match /matches/{matchId}/preds/{uid} {
       // Chiunque può leggere (servono per le medie della community)
       allow read: if true;
@@ -26,6 +26,31 @@ service cloud.firestore {
             && request.resource.data.pid is string && request.resource.data.pid.size() < 64
             && request.resource.data.pn is string && request.resource.data.pn.size() < 90)
         );
+    }
+
+    // Fantacalcio: un documento per account con email e password (niente account anonimi).
+    // Leggono solo gli account registrati (classifica); ognuno scrive solo il proprio documento.
+    // I crediti non possono mai diminuire (la squadra può cambiare, il saldo guadagnato no).
+    match /fantasy/{uid} {
+      allow read: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+
+      allow delete: if request.auth != null && request.auth.uid == uid;
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.keys().hasOnly(['team', 'lineup', 't', 'wallet', 'claimed'])
+        && (!('team' in request.resource.data)
+            || (request.resource.data.team is string
+                && request.resource.data.team.size() > 0 && request.resource.data.team.size() <= 40))
+        && (!('lineup' in request.resource.data)
+            || (request.resource.data.lineup is list && request.resource.data.lineup.size() == 11))
+        && request.resource.data.wallet is number
+        && request.resource.data.wallet >= 0
+        && request.resource.data.claimed is list
+        && request.resource.data.claimed.size() <= 5000
+        && (resource == null || request.resource.data.wallet >= resource.data.wallet);
     }
   }
 }

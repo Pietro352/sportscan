@@ -1,0 +1,34 @@
+name: Aggiorna fantacalcio
+
+on:
+  schedule:
+    - cron: '30 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Stesso gruppo di "Aggiorna partite": i due aggiornamenti non si sovrappongono nei commit
+concurrency:
+  group: update-matches
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Scarica rose e punteggi
+        run: node scripts/fetch-fantasy.mjs
+
+      - name: Salva se ci sono novità
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/players.json data/fantasy-stats.json
+          git diff --staged --quiet || (git commit -m "Aggiorna fantacalcio" && git push)

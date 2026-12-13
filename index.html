@@ -1675,6 +1675,49 @@
         body[data-mode="predictions"] #favHint,
         body[data-mode="predictions"] #sportContainer,
         body[data-mode="predictions"] #chipBar { display: none; }
+        body[data-mode="fantasy"] .dayhead,
+        body[data-mode="fantasy"] .days,
+        body[data-mode="fantasy"] #statusSeg,
+        body[data-mode="fantasy"] #favSection,
+        body[data-mode="fantasy"] #favHint,
+        body[data-mode="fantasy"] #sportContainer,
+        body[data-mode="fantasy"] #chipBar { display: none; }
+        .fa-head { padding: 8px 0 18px; }
+        .fa-big { font-size: clamp(2.8rem, 12vw, 5.5rem); font-weight: 800; letter-spacing: -0.02em; line-height: 0.95; text-transform: uppercase; color: var(--accent); margin: 0; }
+        .fa-sub { color: var(--muted); margin: 12px 0 0; font-size: 0.95rem; line-height: 1.5; }
+        .fa-link { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+        .fa-field { display: grid; gap: 6px; margin: 12px 0; color: var(--muted); font-size: 0.85rem; }
+        .fa-input { width: 100%; height: 44px; padding: 0 14px; font: inherit; font-size: 1rem; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 10px; box-sizing: border-box; }
+        .fa-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .fa-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+        .fa-row .pbtn { flex: 1 1 140px; }
+        .fa-row .pbtn:disabled { opacity: 0.5; cursor: default; }
+        .fa-msg { min-height: 1.2em; margin: 10px 0 0; color: var(--muted); font-size: 0.9rem; }
+        .fa-hint { color: var(--muted); font-size: 0.85rem; margin: 12px 0 0; }
+        .fa-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+        .fa-tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+        .fa-tile b { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; color: var(--accent); }
+        .fa-tile span { color: var(--muted); font-size: 0.8rem; }
+        .fa-prow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+        .fa-role { flex: 0 0 28px; height: 28px; border-radius: 6px; display: inline-grid; place-items: center; font-size: 0.75rem; font-weight: 700; background: var(--line); color: var(--text); }
+        .fa-pname { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .fa-pname small { display: block; color: var(--muted); font-weight: 400; font-size: 0.78rem; }
+        .fa-ppts { font-variant-numeric: tabular-nums; min-width: 2.5em; text-align: right; }
+        .fa-price { color: var(--muted); font-size: 0.8rem; min-width: 3.4em; text-align: right; font-variant-numeric: tabular-nums; }
+        .fa-tog { height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: 0.85rem; cursor: pointer; }
+        .fa-tog:disabled { opacity: 0.4; cursor: not-allowed; }
+        .fa-tog.rem { color: var(--bad); }
+        .fa-filters { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 12px; }
+        .fa-filters button { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: 0.85rem; cursor: pointer; }
+        .fa-filters button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+        .fa-list { margin-top: 12px; }
+        .fa-empty { color: var(--muted); padding: 14px 0; }
+        .fa-brow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+        .fa-brow.me { color: var(--accent); }
+        .fa-pos { width: 28px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .fa-bname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+        .fa-bname small { color: var(--muted); font-weight: 400; }
+        .fa-bpts { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
 
         @media (max-width: 680px) {
             .ptiles { grid-template-columns: repeat(2, 1fr); }
@@ -2806,6 +2849,8 @@
             let html;
             if (view === 'standings') {
                 html = standingsViewHtml();
+            } else if (view === 'fantasy') {
+                html = fantasyViewHtml();
             } else if (view === 'predictions') {
                 html = predictionsViewHtml();
             } else if (outOfRange) {
@@ -3021,8 +3066,313 @@ const CHIPROWS = [
             if (view === 'standings') render();
         }
 
+        // ---- Fantacalcio: squadra di Serie A con account (email e password) ----
+        const FA_LIMITS = { size: 11, P: [1, 1], D: [3, 5], C: [2, 5], A: [1, 3], perTeam: 3 };
+        const FA_ROLE = { P: 'Portieri', D: 'Difensori', C: 'Centrocampisti', A: 'Attaccanti' };
+        const FA_ORDER = 'PDCA';
+        const FA_START_CREDITS = 500;
+        const FA_REWARD = { exact: 40, win: 25, outcome: 15 };   // crediti per pronostico giusto: esatto, vincitore, solo esito
+        const faState = {
+            user: undefined,            // undefined = da verificare · null = non connesso · { uid, email }
+            teamName: '', lineup: [], teamLoaded: false, teamLoading: false, saved: false,
+            players: null, stats: null, dataLoading: false, dataError: '',
+            board: null, boardLoading: false, boardError: '',
+            role: 'ALL', q: '', email: '', pass: '', msg: '', busy: false,
+            wallet: null, claimed: [], hasDoc: false, syncing: false   // crediti totali guadagnati, pronostici già premiati, documento esistente
+        };
+        const faSlim = p => ({ k: p.k, n: p.n, r: p.r, tid: p.tid || p.t, tn: p.tn, c: p.c || 0 });
+
+        function faLoadData() {
+            if (faState.players || faState.dataLoading) return;
+            faState.dataLoading = true;
+            Promise.all([
+                fetch('data/players.json', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('rose non disponibili'); return r.json(); }),
+                fetch('data/fantasy-stats.json', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('punteggi non disponibili'); return r.json(); })
+            ]).then(([pl, st]) => {
+                faState.players = pl.players || [];
+                faState.stats = st.stats || {};
+                faState.dataError = '';
+            }).catch(err => {
+                faState.dataError = err.message || 'dati non disponibili';
+            }).finally(() => {
+                faState.dataLoading = false;
+                if (view === 'fantasy') render();
+            });
+        }
+
+        function faPts(k) {
+            const s = faState.stats && faState.stats[k];
+            return s ? s.p : 0;
+        }
+
+        function faTotal(lineup) {
+            return (lineup || []).reduce((sum, p) => sum + faPts(p.k), 0);
+        }
+
+        function faErrors(lineup) {
+            const n = { P: 0, D: 0, C: 0, A: 0 };
+            const perTeam = {};
+            lineup.forEach(p => { n[p.r]++; perTeam[p.tid] = (perTeam[p.tid] || 0) + 1; });
+            const errs = [];
+            if (lineup.length !== FA_LIMITS.size) errs.push(`servono ${FA_LIMITS.size} titolari (ne hai ${lineup.length})`);
+            if (n.P !== FA_LIMITS.P[0]) errs.push('serve 1 portiere');
+            if (n.D < FA_LIMITS.D[0] || n.D > FA_LIMITS.D[1]) errs.push(`servono da ${FA_LIMITS.D[0]} a ${FA_LIMITS.D[1]} difensori`);
+            if (n.C < FA_LIMITS.C[0] || n.C > FA_LIMITS.C[1]) errs.push(`servono da ${FA_LIMITS.C[0]} a ${FA_LIMITS.C[1]} centrocampisti`);
+            if (n.A < FA_LIMITS.A[0] || n.A > FA_LIMITS.A[1]) errs.push(`servono da ${FA_LIMITS.A[0]} a ${FA_LIMITS.A[1]} attaccanti`);
+            if (Object.values(perTeam).some(c => c > FA_LIMITS.perTeam)) errs.push(`massimo ${FA_LIMITS.perTeam} giocatori per squadra`);
+            return errs;
+        }
+
+        function faSaveErrors() {
+            const errs = faErrors(faState.lineup);
+            if (!faState.teamName.trim()) errs.unshift('scrivi il nome della squadra');
+            if (faAvailable() < 0) errs.push('hai sforato i crediti disponibili');
+            return errs;
+        }
+
+        function faAvailable() {
+            return (faState.wallet || 0) - faState.lineup.reduce((s, p) => s + (p.c || 0), 0);
+        }
+
+        // Crediti guadagnati dai pronostici su questo dispositivo: ogni pronostico premiato una volta sola
+        async function faSyncWallet() {
+            if (!faState.user || !faState.teamLoaded || faState.syncing || faState.wallet == null) return;
+            const done = new Set(faState.claimed);
+            let gained = 0;
+            const ids = [];
+            for (const p of Object.values(preds)) {
+                const r = predResult(p);
+                const id = String(p.id);
+                if (!r || r === 'wrong' || done.has(id)) continue;
+                gained += FA_REWARD[r] || 0;
+                ids.push(id);
+            }
+            if (!ids.length && faState.hasDoc) return;
+            const wallet = faState.wallet + gained;
+            const claimed = [...faState.claimed, ...ids];
+            faState.syncing = true;
+            try {
+                await window.SSAuth.saveWallet({ wallet, claimed });
+                faState.wallet = wallet;
+                faState.claimed = claimed;
+                faState.hasDoc = true;
+            } catch (err) {
+                faState.msg = 'Crediti non salvati: ' + err.message;
+            }
+            faState.syncing = false;
+            if (view === 'fantasy') render();
+        }
+
+        function faAddError(p) {
+            const L = faState.lineup;
+            if (L.length >= FA_LIMITS.size) return 'Hai già 11 giocatori: togline uno per aggiungerne un altro.';
+            if (faAvailable() < (p.c || 0)) return `Crediti insufficienti: ti servono ${p.c}, ne hai ${faAvailable()}.`;
+            if (L.filter(x => x.r === p.r).length >= FA_LIMITS[p.r][1]) return `Hai già il massimo di ${FA_ROLE[p.r].toLowerCase()} (${FA_LIMITS[p.r][1]}).`;
+            if (L.filter(x => x.tid === p.t).length >= FA_LIMITS.perTeam) return `Massimo ${FA_LIMITS.perTeam} giocatori dalla stessa squadra.`;
+            return null;
+        }
+
+        function faOpen() {
+            if (!window.SSAuth) return;
+            faLoadData();
+            if (faState.user && !faState.teamLoaded && !faState.teamLoading) faLoadTeam();
+            if (faState.user && !faState.board && !faState.boardLoading) faLoadBoard();
+            if (faState.user && faState.teamLoaded) faSyncWallet();
+        }
+
+        async function faLoadTeam() {
+            faState.teamLoading = true;
+            try {
+                const data = await window.SSAuth.getTeam();
+                faState.teamLoaded = true;
+                faState.hasDoc = !!data;
+                faState.wallet = data && typeof data.wallet === 'number' ? data.wallet : FA_START_CREDITS;
+                faState.claimed = data && Array.isArray(data.claimed) ? data.claimed : [];
+                if (data) {
+                    faState.teamName = data.team || '';
+                    faState.lineup = (data.lineup || []).map(faSlim);
+                    faState.saved = true;
+                }
+            } catch (err) {
+                faState.msg = 'Non riesco a caricare la tua squadra: ' + (err.message || '');
+            }
+            faState.teamLoading = false;
+            await faSyncWallet();
+            if (view === 'fantasy') render();
+        }
+
+        async function faLoadBoard() {
+            faState.boardLoading = true;
+            try {
+                faState.board = await window.SSAuth.board();
+                faState.boardError = '';
+            } catch (err) {
+                faState.board = null;
+                faState.boardError = err.message || 'classifica non disponibile';
+            }
+            faState.boardLoading = false;
+            if (view === 'fantasy') render();
+        }
+
+        async function faAction(action, id) {
+            if (action === 'login' || action === 'register') {
+                if (faState.busy) return;
+                faState.busy = true;
+                faState.msg = action === 'login' ? 'Accesso in corso…' : 'Creo l’account…';
+                render();
+                try {
+                    if (action === 'login') await window.SSAuth.signIn(faState.email.trim(), faState.pass);
+                    else await window.SSAuth.signUp(faState.email.trim(), faState.pass);
+                    faState.pass = '';
+                    faState.msg = '';
+                } catch (err) {
+                    faState.msg = err.message;
+                }
+                faState.busy = false;
+                render();
+                return;
+            }
+            if (action === 'logout') {
+                faState.busy = true;
+                try { await window.SSAuth.signOut(); } catch (err) { faState.msg = err.message; }
+                faState.busy = false;
+                render();
+                return;
+            }
+            if (action === 'role') { faState.role = id; render(); return; }
+            if (action === 'add') {
+                const p = (faState.players || []).find(x => x.k === id);
+                const err = p ? faAddError(p) : 'Giocatore non trovato.';
+                if (err) faState.msg = err;
+                else { faState.lineup.push(faSlim(p)); faState.msg = ''; }
+                render();
+                return;
+            }
+            if (action === 'remove') {
+                faState.lineup = faState.lineup.filter(p => p.k !== id);
+                faState.msg = '';
+                render();
+                return;
+            }
+            if (action === 'save') {
+                const errs = faSaveErrors();
+                if (errs.length) { faState.msg = 'Per salvare: ' + errs.join(', ') + '.'; render(); return; }
+                faState.busy = true;
+                faState.msg = 'Salvo…';
+                render();
+                try {
+                    await window.SSAuth.saveTeam({ team: faState.teamName.trim().slice(0, 40), lineup: faState.lineup.map(faSlim), wallet: faState.wallet, claimed: faState.claimed });
+                    faState.saved = true;
+                    faState.msg = 'Squadra salvata ✓';
+                    faLoadBoard();
+                } catch (err) {
+                    faState.msg = 'Salvataggio non riuscito: ' + err.message;
+                }
+                faState.busy = false;
+                render();
+            }
+        }
+
+        function faPlayersHtml() {
+            if (faState.dataError) return `<p class="fa-empty">Giocatori non disponibili: ${escapeHtml(faState.dataError)}</p>`;
+            if (!faState.players) return '<p class="fa-empty">Carico i giocatori…</p>';
+            const q = faState.q.trim().toLowerCase();
+            const inside = new Set(faState.lineup.map(p => p.k));
+            const list = faState.players.filter(p => (faState.role === 'ALL' || p.r === faState.role) && (!q || `${p.n} ${p.f} ${p.tn}`.toLowerCase().includes(q)));
+            const shown = list.slice(0, 80);
+            const rows = shown.map(p => {
+                const pts = faPts(p.k);
+                const head = `<span class="fa-role">${p.r}</span><span class="fa-pname">${escapeHtml(p.f)}<small>${escapeHtml(p.tn)}</small></span><span class="fa-price">${p.c} cr</span><b class="fa-ppts">${pts}</b>`;
+                if (inside.has(p.k)) return `<div class="fa-prow">${head}<button type="button" class="fa-tog rem" data-fa="remove" data-id="${escapeHtml(p.k)}">Togli</button></div>`;
+                const err = faAddError(p);
+                return `<div class="fa-prow">${head}<button type="button" class="fa-tog" data-fa="add" data-id="${escapeHtml(p.k)}"${err ? ` disabled title="${escapeHtml(err)}"` : ''}>Aggiungi</button></div>`;
+            }).join('');
+            const more = list.length > shown.length ? `<p class="fa-empty">Ne mostro ${shown.length} su ${list.length}: scrivi nel campo per trovarne altri.</p>` : '';
+            return (rows || '<p class="fa-empty">Nessun giocatore trovato.</p>') + more;
+        }
+
+        function faTeamHtml() {
+            const errs = faSaveErrors();
+            const lineup = faState.lineup.slice().sort((a, b) => FA_ORDER.indexOf(a.r) - FA_ORDER.indexOf(b.r) || a.n.localeCompare(b.n));
+            const rows = lineup.map(p => `<div class="fa-prow"><span class="fa-role">${p.r}</span><span class="fa-pname">${escapeHtml(p.n)}<small>${escapeHtml(p.tn)}</small></span><b class="fa-ppts">${faPts(p.k)}</b><button type="button" class="fa-tog rem" data-fa="remove" data-id="${escapeHtml(p.k)}">Togli</button></div>`).join('');
+            const counts = ['P', 'D', 'C', 'A'].map(r => `${r} ${faState.lineup.filter(p => p.r === r).length}`).join(' · ');
+            return `<section class="section"><div class="section-head"><h2>La tua squadra</h2><span class="count">${faState.lineup.length}/${FA_LIMITS.size}</span></div>
+<div class="fa-team">
+<label class="fa-field">Nome della squadra<input id="faTeamName" class="fa-input" maxlength="40" placeholder="Es. Gli Invincibili" value="${escapeHtml(faState.teamName)}"></label>
+<div class="fa-tiles"><div class="fa-tile"><b>${faState.wallet == null ? '…' : faAvailable()}</b><span>Crediti disponibili</span></div><div class="fa-tile"><b>${faTotal(faState.lineup)}</b><span>Punti totali</span></div><div class="fa-tile"><b>${faState.lineup.length}</b><span>Titolari · ${counts}</span></div></div>
+${rows || '<p class="fa-empty">Scegli i tuoi 11 titolari qui sotto.</p>'}
+<p class="fa-hint">${errs.length ? 'Per salvare: ' + escapeHtml(errs.join(', ')) + '.' : 'Squadra completa: puoi salvarla.'}</p>
+<div class="fa-row"><button type="button" class="pbtn primary" data-fa="save"${faState.busy ? ' disabled' : ''}>${faState.saved ? 'Aggiorna squadra' : 'Salva squadra'}</button></div>
+<p class="fa-msg">${escapeHtml(faState.msg)}</p>
+</div></section>`;
+        }
+
+        function faBoardHtml() {
+            if (faState.boardError) return `<p class="fa-empty">Classifica non disponibile: ${escapeHtml(faState.boardError)}</p>`;
+            if (!faState.board) return '<p class="fa-empty">Carico la classifica…</p>';
+            const me = faState.user ? faState.user.uid : null;
+            const rows = faState.board
+                .map(e => ({ uid: e.uid, team: e.team || 'Squadra senza nome', pts: faTotal(e.lineup) }))
+                .sort((a, b) => b.pts - a.pts || a.team.localeCompare(b.team));
+            if (!rows.length) return '<p class="fa-empty">Nessuna squadra ancora. Sii il primo!</p>';
+            return rows.map((r, i) => `<div class="fa-brow${r.uid === me ? ' me' : ''}"><span class="fa-pos">${i + 1}</span><span class="fa-bname">${escapeHtml(r.team)}${r.uid === me ? ' <small>(tu)</small>' : ''}</span><b class="fa-bpts">${r.pts}</b></div>`).join('');
+        }
+
+        function faAuthHtml() {
+            return `<section class="fa-head"><h2 class="fa-big">Fantacalcio</h2>
+<p class="fa-sub">Crea la tua squadra di Serie A e sfida gli altri. Per giocare serve un account con email e password.</p></section>
+<section class="section"><div class="fa-auth">
+<label class="fa-field">Email<input id="faEmail" class="fa-input" type="email" autocomplete="email" value="${escapeHtml(faState.email)}"></label>
+<label class="fa-field">Password<input id="faPass" class="fa-input" type="password" autocomplete="current-password" minlength="6" value="${escapeHtml(faState.pass)}"></label>
+<div class="fa-row"><button type="button" class="pbtn primary" data-fa="login"${faState.busy ? ' disabled' : ''}>Accedi</button><button type="button" class="pbtn" data-fa="register"${faState.busy ? ' disabled' : ''}>Crea account</button></div>
+<p class="fa-msg">${escapeHtml(faState.msg)}</p>
+</div></section>`;
+        }
+
+        function fantasyViewHtml() {
+            if (!window.SSAuth || faState.user === undefined) return '<section class="section"><div class="note">Caricamento…</div></section>';
+            if (faState.user === null) return faAuthHtml();
+            const roles = ['ALL', 'P', 'D', 'C', 'A'];
+            return `<section class="fa-head"><h2 class="fa-big">Fantacalcio</h2>
+<p class="fa-sub">${escapeHtml(faState.user.email)} · <button type="button" class="fa-link" data-fa="logout">Esci</button></p></section>
+${faTeamHtml()}
+<section class="section"><div class="section-head"><h2>Giocatori</h2><span class="count">${faState.players ? faState.players.length : ''}</span></div>
+<div class="fa-filters">${roles.map(r => `<button type="button" data-fa="role" data-id="${r}" aria-pressed="${faState.role === r ? 'true' : 'false'}">${r === 'ALL' ? 'Tutti' : FA_ROLE[r]}</button>`).join('')}</div>
+<input id="faQ" class="fa-input" type="search" placeholder="Cerca giocatore o squadra" value="${escapeHtml(faState.q)}">
+<div id="faList" class="fa-list">${faPlayersHtml()}</div>
+</section>
+<section class="section"><div class="section-head"><h2>Classifica</h2><span class="count">${faState.board ? faState.board.length : ''}</span></div>${faBoardHtml()}</section>
+<p class="fa-hint">Hai ${FA_START_CREDITS} crediti per comporre la squadra. Ogni giocatore costa crediti e il prezzo si fissa al momento dell’acquisto. Guadagni crediti coi pronostici su questo dispositivo: esatto +40, vincitore giusto +25, solo esito giusto +15.</p>
+<p class="fa-hint">Punti: +3 a ogni gol, −3 per ogni espulsione. Conteggio su tutta la stagione di Serie A.</p>`;
+        }
+
+        document.addEventListener('input', event => {
+            const t = event.target;
+            if (t.id === 'faEmail') faState.email = t.value;
+            else if (t.id === 'faPass') faState.pass = t.value;
+            else if (t.id === 'faTeamName') faState.teamName = t.value;
+            else if (t.id === 'faQ') {
+                faState.q = t.value;
+                const list = document.getElementById('faList');
+                if (list) list.innerHTML = faPlayersHtml();
+            }
+        });
+
+        window.addEventListener('ssauth', () => {
+            const next = window.SSAuth ? window.SSAuth.user : null;
+            const prevUid = faState.user ? faState.user.uid : null;
+            const nextUid = next ? next.uid : null;
+            faState.user = next || null;
+            if (prevUid !== nextUid) {
+                faState.teamName = ''; faState.lineup = []; faState.teamLoaded = false; faState.saved = false;
+                faState.wallet = null; faState.claimed = []; faState.hasDoc = false;
+                faState.board = null; faState.boardError = ''; faState.msg = ''; faState.pass = '';
+            }
+            if (view === 'fantasy') { faOpen(); render(); }
+        });
+
         function renderViewSeg() {
-            setHtml('viewseg', $('viewSeg'), [['matches', 'Partite'], ['standings', 'Classifica'], ['predictions', 'Pronostici']].map(([id, label]) =>
+            setHtml('viewseg', $('viewSeg'), [['matches', 'Partite'], ['standings', 'Classifica'], ['predictions', 'Pronostici'], ['fantasy', 'Fantacalcio']].map(([id, label]) =>
                 `<button type="button" data-view="${id}" aria-pressed="${view === id ? 'true' : 'false'}">${label}</button>`
             ).join(''));
         }
@@ -4026,6 +4376,8 @@ const CHIPROWS = [
                 if (!t.closest('.theme-wrap')) setThemeMenu(false);
                 if (!t.closest('.datewrap')) setCal(false);
 
+                const faBtn = t.closest('[data-fa]');
+                if (faBtn) { faAction(faBtn.dataset.fa, faBtn.dataset.id); return; }
                 const spBtn = t.closest('.sp');
                 if (spBtn) { chooseSport(spBtn.dataset.sport); return; }
 
@@ -4045,7 +4397,8 @@ const CHIPROWS = [
 
                 const viewBtn = t.closest('[data-view]');
                 if (viewBtn) {
-                    view = ['standings', 'predictions'].includes(viewBtn.dataset.view) ? viewBtn.dataset.view : 'matches';
+                    view = ['standings', 'predictions', 'fantasy'].includes(viewBtn.dataset.view) ? viewBtn.dataset.view : 'matches';
+                    if (view === 'fantasy') faOpen();
                     document.body.dataset.mode = view;
                     if (view === 'standings' && selectedLeague) loadStandings(selectedLeague);
                     render();
@@ -4171,17 +4524,40 @@ const CHIPROWS = [
                 const col = id => fs.collection(db, 'matches', cid(id), 'preds');
                 const agg = (q, spec) => fs.getAggregateFromServer(q, spec).then(r => r.data());
 
+                // Fantacalcio: l'utente anonimo dei pronostici, se c'è, diventa account con il link (stesso uid)
+                const currentUid = async () => {
+                    await auth.authStateReady();
+                    if (!auth.currentUser) await authMod.signInAnonymously(auth);
+                    return auth.currentUser.uid;
+                };
+                const fbUser = u => (u && !u.isAnonymous ? { uid: u.uid, email: u.email || '' } : null);
+                const publish = () => {
+                    window.SSAuth.user = fbUser(auth.currentUser);
+                    window.dispatchEvent(new Event('ssauth'));
+                };
+                const faErr = e => ({
+                    'auth/invalid-email': 'Email non valida.',
+                    'auth/missing-password': 'Scrivi la password.',
+                    'auth/weak-password': 'La password deve avere almeno 6 caratteri.',
+                    'auth/email-already-in-use': 'Questa email è già registrata: prova ad accedere.',
+                    'auth/invalid-credential': 'Email o password sbagliate.',
+                    'auth/wrong-password': 'Password sbagliata.',
+                    'auth/user-not-found': 'Account non trovato.',
+                    'auth/too-many-requests': 'Troppi tentativi: riprova tra qualche minuto.',
+                    'auth/network-request-failed': 'Connessione assente: riprova.'
+                })[e && e.code] || 'Operazione non riuscita, riprova.';
+
                 window.SSCloud = {
                     enabled: true,
                     ready,
 
                     async save(id, data) {
-                        const uid = await ready;
+                        const uid = await currentUid();
                         await fs.setDoc(fs.doc(db, 'matches', cid(id), 'preds', uid), { ...data, t: fs.serverTimestamp() });
                     },
 
                     async remove(id) {
-                        const uid = await ready;
+                        const uid = await currentUid();
                         await fs.deleteDoc(fs.doc(db, 'matches', cid(id), 'preds', uid));
                     },
 
@@ -4225,6 +4601,47 @@ const CHIPROWS = [
                         return { kind: 'score', n: tot.n, avgH: tot.h, avgA: tot.a, counts, fav, favAvg };
                     }
                 };
+                window.SSAuth = {
+                    enabled: true,
+                    user: undefined,
+                    async signIn(email, pass) {
+                        try { await authMod.signInWithEmailAndPassword(auth, email, pass); publish(); }
+                        catch (e) { throw new Error(faErr(e)); }
+                    },
+                    async signUp(email, pass) {
+                        try {
+                            const cur = auth.currentUser;
+                            if (cur && cur.isAnonymous) await authMod.linkWithCredential(cur, authMod.EmailAuthProvider.credential(email, pass));
+                            else await authMod.createUserWithEmailAndPassword(auth, email, pass);
+                            publish();
+                        } catch (e) { throw new Error(faErr(e)); }
+                    },
+                    async signOut() { await authMod.signOut(auth); publish(); },
+                    async getTeam() {
+                        const u = auth.currentUser;
+                        if (!u || u.isAnonymous) return null;
+                        const s = await fs.getDoc(fs.doc(db, 'fantasy', u.uid));
+                        return s.exists() ? s.data() : null;
+                    },
+                    async saveWallet(data) {
+                        const u = auth.currentUser;
+                        if (!u || u.isAnonymous) throw new Error('accedi per salvare i crediti.');
+                        await fs.setDoc(fs.doc(db, 'fantasy', u.uid), { ...data, t: fs.serverTimestamp() }, { merge: true });
+                    },
+
+                    async saveTeam(data) {
+                        const u = auth.currentUser;
+                        if (!u || u.isAnonymous) throw new Error('accedi per salvare la squadra.');
+                        await fs.setDoc(fs.doc(db, 'fantasy', u.uid), { ...data, t: fs.serverTimestamp() });
+                    },
+                    async board() {
+                        const snap = await fs.getDocs(fs.query(fs.collection(db, 'fantasy'), fs.limit(300)));
+                        const out = [];
+                        snap.forEach(d => out.push({ uid: d.id, ...d.data() }));
+                        return out;
+                    }
+                };
+                authMod.onAuthStateChanged(auth, publish);
                 window.dispatchEvent(new Event('sscloud'));
             } catch (err) {
                 console.warn('Sportscan: Firebase non disponibile, i pronostici restano sul dispositivo.', err);
