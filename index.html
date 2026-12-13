@@ -1513,7 +1513,7 @@
         body[data-mode="predictions"] #statusSeg,
         body[data-mode="predictions"] #favSection,
         body[data-mode="predictions"] #favHint,
-        body[data-mode="predictions"] #sportContainer,
+        body[data-mode="predictions"] #sportBar,
         body[data-mode="predictions"] #chipBar { display: none; }
 
         @media (max-width: 680px) {
@@ -1627,7 +1627,11 @@
                     <button type="button" class="iconbtn daynav" id="nextDayBtn" aria-label="Giorno successivo"><svg><use href="#i-right"/></svg></button>
                 </div>
                 <div class="seg" id="statusSeg" role="group" aria-label="Filtra per stato"></div>
-                <div class="chips" id="sportContainer" role="group" aria-label="Sport"></div>
+                <div class="chipbar" id="sportBar">
+                    <button type="button" class="chipnav" id="sportPrev" aria-label="Sport precedenti" title="Indietro" disabled><svg><use href="#i-left"/></svg></button>
+                    <div class="chips" id="sportContainer" role="group" aria-label="Sport"></div>
+                    <button type="button" class="chipnav" id="sportNext" aria-label="Altri sport" title="Avanti"><svg><use href="#i-right"/></svg></button>
+                </div>
                 <div class="chipbar" id="chipBar">
                     <button type="button" class="chipnav" id="chipPrev" aria-label="Competizioni precedenti" title="Indietro" disabled><svg><use href="#i-left"/></svg></button>
                     <div class="chips" id="leagueFilterContainer" role="group" aria-label="Competizioni"></div>
@@ -2668,6 +2672,8 @@
                 });
                 container.appendChild(btn);
             });
+            scrollActiveChip(false, 'sportContainer');
+            updateChipNav();
         }
 
         function renderLeagueFilters() {
@@ -2697,16 +2703,23 @@
         }
 
                 // ---- Frecce del selettore competizioni ----
+const CHIPROWS = [
+            { chips: 'leagueFilterContainer', bar: 'chipBar', prev: 'chipPrev', next: 'chipNext' },
+            { chips: 'sportContainer', bar: 'sportBar', prev: 'sportPrev', next: 'sportNext' }
+        ];
+
         function updateChipNav() {
-            const chips = $('leagueFilterContainer');
-            const max = chips.scrollWidth - chips.clientWidth;
-            $('chipBar').classList.toggle('noscroll', max <= 2);
-            $('chipPrev').disabled = chips.scrollLeft <= 2;
-            $('chipNext').disabled = chips.scrollLeft >= max - 2;
+            CHIPROWS.forEach(r => {
+                const chips = $(r.chips);
+                const max = chips.scrollWidth - chips.clientWidth;
+                $(r.bar).classList.toggle('noscroll', max <= 2);
+                $(r.prev).disabled = chips.scrollLeft <= 2;
+                $(r.next).disabled = chips.scrollLeft >= max - 2;
+            });
         }
 
-        function scrollActiveChip(smooth) {
-            const chips = $('leagueFilterContainer');
+        function scrollActiveChip(smooth, id = 'leagueFilterContainer') {
+            const chips = $(id);
             const active = chips.querySelector('.chip.active');
             if (!active) return;
             chips.scrollTo({
@@ -2716,18 +2729,20 @@
         }
 
         function setupChipNav() {
-            const chips = $('leagueFilterContainer');
-            const step = dir => chips.scrollBy({ left: dir * Math.max(160, chips.clientWidth * 0.75), behavior: 'smooth' });
-            $('chipPrev').addEventListener('click', () => step(-1));
-            $('chipNext').addEventListener('click', () => step(1));
-            chips.addEventListener('scroll', updateChipNav, { passive: true });
+            CHIPROWS.forEach(r => {
+                const chips = $(r.chips);
+                const step = dir => chips.scrollBy({ left: dir * Math.max(160, chips.clientWidth * 0.75), behavior: 'smooth' });
+                $(r.prev).addEventListener('click', () => step(-1));
+                $(r.next).addEventListener('click', () => step(1));
+                chips.addEventListener('scroll', updateChipNav, { passive: true });
+                if (window.ResizeObserver) new ResizeObserver(updateChipNav).observe(chips);
+            });
             addEventListener('resize', updateChipNav);
-            if (window.ResizeObserver) new ResizeObserver(updateChipNav).observe(chips);
             document.fonts?.ready.then(updateChipNav);
             updateChipNav();
         }
 
-        // ---- Classifiche (ESPN) ----
+                // ---- Classifiche (ESPN) ----
         const standings = new Map();      // slug -> { groups, ts, error, loading }
 
         const ZONE_IT = {
