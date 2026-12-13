@@ -44,7 +44,7 @@ for (const t of teamList) {
     const k = `${t.id}|${n}`;
     if (!role || !n || seen.has(k)) continue;
     seen.add(k);
-    players.push({ k, n, f: a.fullName || a.displayName || n, r: role, t: String(t.id), tn: t.displayName });
+    players.push({ k, n, f: a.fullName || a.displayName || n, r: role, j: String(a.jersey || ''), t: String(t.id), tn: t.displayName });
   }
 }
 const ORDER = { P: 0, D: 1, C: 2, A: 3 };
