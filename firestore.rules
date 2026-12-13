@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Un pronostico per utente (anonimo) e per partita: matches/{partita}/preds/{uid}
+    match /matches/{matchId}/preds/{uid} {
+      // Chiunque può leggere (servono per le medie della community)
+      allow read: if true;
+
+      // Ognuno scrive o cancella solo il proprio pronostico
+      allow delete: if request.auth != null && request.auth.uid == uid;
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['k', 'h', 'a', 'o', 'pid', 'pn', 'sp', 't'])
+        && request.resource.data.sp is string && request.resource.data.sp.size() < 20
+        && (
+          // pronostico sul risultato
+          (request.resource.data.k == 's'
+            && request.resource.data.h is int && request.resource.data.h >= 0 && request.resource.data.h < 200
+            && request.resource.data.a is int && request.resource.data.a >= 0 && request.resource.data.a < 200
+            && request.resource.data.o in ['1', 'X', '2'])
+          ||
+          // pronostico sul vincitore (gare, tennis, MMA)
+          (request.resource.data.k == 'p'
+            && request.resource.data.pid is string && request.resource.data.pid.size() < 64
+            && request.resource.data.pn is string && request.resource.data.pn.size() < 90)
+        );
+    }
+  }
+}

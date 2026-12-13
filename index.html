@@ -1354,6 +1354,166 @@
         .chipnav:disabled { opacity: 0.28; cursor: default; }
         .chipbar.noscroll .chipnav { display: none; }
 
+        /* ---- Selettore sport ---- */
+        .sporttabs {
+            position: relative;
+            display: flex;
+            gap: 2px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            border-bottom: 1px solid var(--line);
+            margin: 0 calc(-1 * var(--pad));
+            padding: 0 calc(var(--pad) - 14px);
+            -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%);
+        }
+
+        .sporttabs::-webkit-scrollbar { display: none; }
+
+        .sp {
+            position: relative;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 42px;
+            padding: 0 14px;
+            background: none;
+            border: 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .sp:hover { color: var(--text); }
+
+        .sp::after {
+            content: '';
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: -1px;
+            height: 2px;
+            border-radius: 2px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transition: transform 0.2s ease;
+        }
+
+        .sp.active { color: var(--text); font-weight: 600; }
+        .sp.active::after { transform: scaleX(1); }
+        .sp .spdot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 1.6s ease-in-out infinite; }
+        .sp .spstar { width: 11px; height: 11px; fill: var(--accent); stroke: none; }
+        .chipbar[hidden] { display: none; }
+
+        /* ---- Squadre preferite (una per sport) ---- */
+        .favgroup + .favgroup { margin-top: 24px; }
+        .favgroup-h { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; min-width: 0; }
+        .favgroup-h .fname { font-weight: 600; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .favgroup-h small { color: var(--muted); font-size: 0.8rem; }
+        .set-favs { display: flex; flex-direction: column; gap: 10px; }
+        .set-fav .fsport { color: var(--muted); font-size: 0.75rem; flex-shrink: 0; }
+
+        /* ---- Calendario ---- */
+        .cal {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 10px);
+            z-index: 40;
+            width: min(320px, calc(100vw - 2 * var(--pad)));
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 24px 60px var(--shadow);
+        }
+
+        .cal[hidden] { display: none; }
+        .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+
+        .cal-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            background: none;
+            border: 0;
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            cursor: pointer;
+        }
+
+        .cal-title:hover { background: var(--bg); }
+        .cal-title.static { cursor: default; }
+        .cal-title.static:hover { background: none; }
+        .cal-title .caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--muted); }
+
+        .cal-nav {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            background: none;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .cal-nav svg { width: 16px; height: 16px; }
+        .cal-nav:hover { background: var(--bg); color: var(--text); }
+        .cal-wd, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+        .cal-wd span { text-align: center; font-size: 0.75rem; font-weight: 500; color: var(--muted); padding: 4px 0 6px; }
+
+        .cd, .cm {
+            aspect-ratio: 1;
+            display: grid;
+            place-items: center;
+            background: none;
+            border: 0;
+            border-radius: 9px;
+            color: var(--text);
+            font-size: 0.92rem;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .cd:hover, .cm:hover { background: var(--line); }
+        .cd.out { color: var(--muted); opacity: 0.55; }
+        .cd.today, .cm.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
+        .cd.sel, .cm.sel { background: var(--text); color: var(--bg); font-weight: 600; opacity: 1; }
+        .cd:focus-visible, .cm:focus-visible, .cal-nav:focus-visible, .cal-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .cal-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .cm { aspect-ratio: 1.7; font-weight: 500; }
+        .cal-foot { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+        .cal-foot button { background: none; border: 0; padding: 6px 4px; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+        .cal-foot button:hover { color: var(--text); }
+        .cal-foot [data-cal-today] { color: var(--accent); font-weight: 600; }
+        .cal-foot [data-cal-today]:hover { color: var(--accent); opacity: 0.8; }
+
+        /* ---- Cosa pensa la community ---- */
+        .comm { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+        .comm h3 { font-size: 0.78rem; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+        .crow { display: grid; grid-template-columns: minmax(72px, 34%) 1fr 44px; align-items: center; gap: 10px; padding: 5px 0; font-size: 0.92rem; }
+        .crow .cl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+        .crow .ct { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+        .crow .ct i { display: block; height: 100%; border-radius: 99px; background: var(--muted); transition: width 0.4s ease; }
+        .crow .cp { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+        .crow.top .cl, .crow.top .cp { color: var(--text); font-weight: 600; }
+        .crow.top .ct i { background: var(--accent); }
+        .clead { margin-top: 10px; font-size: 0.92rem; line-height: 1.45; }
+        .clead b { font-weight: 600; font-variant-numeric: tabular-nums; }
+        .clead .cmuted, .cnote { color: var(--muted); font-size: 0.85rem; }
+        .cnote { margin-top: 4px; }
+
         /* ---- Vista Partite / Classifica ---- */
         body[data-mode="standings"] .dayhead,
         body[data-mode="standings"] .days,
@@ -1513,7 +1673,7 @@
         body[data-mode="predictions"] #statusSeg,
         body[data-mode="predictions"] #favSection,
         body[data-mode="predictions"] #favHint,
-        body[data-mode="predictions"] #sportBar,
+        body[data-mode="predictions"] #sportContainer,
         body[data-mode="predictions"] #chipBar { display: none; }
 
         @media (max-width: 680px) {
@@ -1616,8 +1776,8 @@
                     <div class="dayactions">
                         <button type="button" class="pillbtn" id="todayBtn" hidden>Oggi</button>
                         <span class="datewrap">
-                            <button type="button" class="iconbtn" id="calBtn" aria-label="Scegli una data" title="Scegli una data"><svg><use href="#i-cal"/></svg></button>
-                            <input type="date" id="datePicker" tabindex="-1" aria-hidden="true">
+                            <button type="button" class="iconbtn" id="calBtn" aria-label="Scegli una data" title="Scegli una data" aria-haspopup="dialog" aria-expanded="false"><svg><use href="#i-cal"/></svg></button>
+                            <div class="cal" id="calPop" role="dialog" aria-label="Scegli una data" hidden></div>
                         </span>
                     </div>
                 </div>
@@ -1627,11 +1787,7 @@
                     <button type="button" class="iconbtn daynav" id="nextDayBtn" aria-label="Giorno successivo"><svg><use href="#i-right"/></svg></button>
                 </div>
                 <div class="seg" id="statusSeg" role="group" aria-label="Filtra per stato"></div>
-                <div class="chipbar" id="sportBar">
-                    <button type="button" class="chipnav" id="sportPrev" aria-label="Sport precedenti" title="Indietro" disabled><svg><use href="#i-left"/></svg></button>
-                    <div class="chips" id="sportContainer" role="group" aria-label="Sport"></div>
-                    <button type="button" class="chipnav" id="sportNext" aria-label="Altri sport" title="Avanti"><svg><use href="#i-right"/></svg></button>
-                </div>
+                <nav class="sporttabs" id="sportContainer" aria-label="Sport"></nav>
                 <div class="chipbar" id="chipBar">
                     <button type="button" class="chipnav" id="chipPrev" aria-label="Competizioni precedenti" title="Indietro" disabled><svg><use href="#i-left"/></svg></button>
                     <div class="chips" id="leagueFilterContainer" role="group" aria-label="Competizioni"></div>
@@ -1642,7 +1798,7 @@
 
             <section class="section" id="favSection" hidden>
                 <div class="section-head">
-                    <h2>La tua squadra</h2>
+                    <h2 id="favTitle">La tua squadra</h2>
                 </div>
                 <div id="favContainer"></div>
             </section>
@@ -1669,7 +1825,8 @@
         const ESPN_URL = 'https://site.api.espn.com/apis/site/v2/sports';
         const ESPN_STANDINGS_URL = 'https://site.api.espn.com/apis/v2/sports'; // classifiche
         const FALLBACK_URL = 'data/matches.json';
-        const FAV_KEY = 'sportscan:favorite';
+        const FAV_KEY = 'sportscan:favorite';          // vecchia chiave: una sola squadra
+        const FAVS_KEY = 'sportscan:favorites';        // nuova: una squadra per sport
         const THEME_KEY = 'sportscan:theme';
 
         const DAYS_BACK = 3;
@@ -1684,14 +1841,14 @@
         const UPCOMING_STATUSES = ['SCHEDULED', 'TIMED'];
 
         const SPORTS = [
-            { id: 'soccer', name: 'Calcio' },
-            { id: 'basketball', name: 'Basket' },
-            { id: 'football', name: 'Football americano' },
-            { id: 'hockey', name: 'Hockey' },
-            { id: 'baseball', name: 'Baseball' },
-            { id: 'tennis', name: 'Tennis' },
-            { id: 'racing', name: 'Formula 1' },
-            { id: 'mma', name: 'MMA' }
+            { id: 'soccer', name: 'Calcio', short: 'Calcio' },
+            { id: 'basketball', name: 'Basket', short: 'Basket' },
+            { id: 'football', name: 'Football americano', short: 'Football' },
+            { id: 'hockey', name: 'Hockey', short: 'Hockey' },
+            { id: 'baseball', name: 'Baseball', short: 'Baseball' },
+            { id: 'tennis', name: 'Tennis', short: 'Tennis' },
+            { id: 'racing', name: 'Formula 1', short: 'F1' },
+            { id: 'mma', name: 'MMA', short: 'MMA' }
         ];
 
         const leagues = [
@@ -1780,7 +1937,7 @@
         let requestId = 0;
         let inflight = null;
         let tickTimer = null;
-        let favorite = readFavorite();
+        let favorites = readFavorites();   // { sport: { key, name, logo } }
         let preds = readPreds();
         let openId = null;
         let openTab = 'cronaca';
@@ -1833,29 +1990,44 @@
             element.innerHTML = html;
         }
 
-        // ---- Squadra preferita ----
-        function readFavorite() {
-            try {
-                const value = JSON.parse(localStorage.getItem(FAV_KEY) || localStorage.getItem('footscan:favorite') || 'null');
-                return value && value.key ? value : null;
-            } catch (e) {
-                return null;
-            }
+        // ---- Squadre preferite (una per sport) ----
+        const sportOf = m => m?.competition?.sport || 'soccer';
+        const teamSport = team => team?.sport || 'soccer';
+        const teamKey = team => (team?.sport && team.sport !== 'soccer' ? team.sport + ':' : '') + String(team?.id || team?.name || '');
+        const sportName = id => SPORTS.find(x => x.id === id)?.name || id || '';
+
+        function keySport(key) {
+            const p = String(key).split(':')[0];
+            return String(key).includes(':') && SPORTS.some(x => x.id === p) ? p : 'soccer';
         }
 
-        function saveFavorite() {
+        function readFavorites() {
             try {
-                if (favorite) localStorage.setItem(FAV_KEY, JSON.stringify(favorite));
-                else localStorage.removeItem(FAV_KEY);
+                const raw = JSON.parse(localStorage.getItem(FAVS_KEY) || 'null');
+                if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+                    const out = {};
+                    for (const [sp, v] of Object.entries(raw)) if (v && v.key && SPORTS.some(x => x.id === sp)) out[sp] = v;
+                    return out;
+                }
+                // migrazione: prima c'era una sola squadra preferita
+                const old = JSON.parse(localStorage.getItem(FAV_KEY) || localStorage.getItem('footscan:favorite') || 'null');
+                if (old && old.key) return { [keySport(old.key)]: old };
+            } catch (e) { /* storage non disponibile */ }
+            return {};
+        }
+
+        function saveFavorites() {
+            try {
+                localStorage.setItem(FAVS_KEY, JSON.stringify(favorites));
+                localStorage.removeItem(FAV_KEY);
             } catch (e) { /* storage non disponibile: la scelta vale solo per questa sessione */ }
         }
 
-        const sportOf = m => m?.competition?.sport || 'soccer';
-        const teamKey = team => (team?.sport && team.sport !== 'soccer' ? team.sport + ':' : '') + String(team?.id || team?.name || '');
-
         function isFav(team) {
-            if (!favorite || !team) return false;
-            return teamKey(team) === favorite.key || (!!team.name && team.name === favorite.name);
+            if (!team) return false;
+            const f = favorites[teamSport(team)];
+            if (!f) return false;
+            return teamKey(team) === f.key || (!!team.name && team.name === f.name);
         }
 
         function findTeam(key) {
@@ -1866,18 +2038,20 @@
             return null;
         }
 
-        function favoriteTeam() {
-            return findTeam(favorite.key) || { id: favorite.key, name: favorite.name, logo: favorite.logo };
+        function favoriteTeam(sport) {
+            const f = favorites[sport];
+            return findTeam(f.key) || { id: f.key, name: f.name, logo: f.logo, sport };
         }
 
-        function toggleFavorite(key, name, logo = '') {
-            if (favorite && (favorite.key === key || favorite.name === name)) {
-                favorite = null;
+        function toggleFavorite(key, name, logo = '', sport = keySport(key)) {
+            const cur = favorites[sport];
+            if (cur && (cur.key === key || cur.name === name)) {
+                delete favorites[sport];
             } else {
                 const team = findTeam(key);
-                favorite = { key, name: team?.name || name, logo: team?.logo || logo || '' };
+                favorites[sport] = { key, name: team?.name || name, logo: team?.logo || logo || '' };
             }
-            saveFavorite();
+            saveFavorites();
             render();
         }
 
@@ -1909,8 +2083,9 @@
         }, true);
 
         function starHtml(team, fav) {
-            const label = fav ? `Rimuovi ${team.name} dalle preferite` : `Imposta ${team.name} come squadra preferita`;
-            return `<button type="button" class="star" data-key="${escapeHtml(teamKey(team))}" data-name="${escapeHtml(team.name)}" data-logo="${escapeHtml(team.logo || '')}" aria-pressed="${fav ? 'true' : 'false'}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"><svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9 6.7 19.7l1.1-5.9L3.5 9.7l5.9-.8z"/></svg></button>`;
+            const sp = teamSport(team);
+            const label = fav ? `Rimuovi ${team.name} dalle preferite` : `Scegli ${team.name} come preferita (${sportName(sp)})`;
+            return `<button type="button" class="star" data-key="${escapeHtml(teamKey(team))}" data-name="${escapeHtml(team.name)}" data-logo="${escapeHtml(team.logo || '')}" data-sport="${escapeHtml(sp)}" aria-pressed="${fav ? 'true' : 'false'}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"><svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9 6.7 19.7l1.1-5.9L3.5 9.7l5.9-.8z"/></svg></button>`;
         }
 
         // ---- Dati da ESPN ----
@@ -2544,30 +2719,43 @@
         }
 
         function renderFavorite() {
-            if (!favorite) {
+            const ids = SPORTS.map(x => x.id).filter(id => favorites[id] && (!selectedSport || selectedSport === id));
+            if (!ids.length) {
+                favHint.textContent = Object.keys(favorites).length
+                    ? `Nessuna squadra preferita per ${sportName(selectedSport)}: tocca la stella accanto a una squadra per aggiungerla.`
+                    : 'Tocca la stella accanto a una squadra per sceglierla come preferita (una per ogni sport). Tocca una partita per i dettagli e per fare il tuo pronostico.';
                 favHint.hidden = false;
                 favSection.hidden = true;
                 lastHtml.fav = null;
                 return;
             }
 
-            const team = favoriteTeam();
             favHint.hidden = true;
+            $('favTitle').textContent = ids.length > 1 ? 'Le tue squadre' : 'La tua squadra';
 
-            const mine = [...store.values()].filter(m => isFav(m.homeTeam) || isFav(m.awayTeam)).sort(byTime);
-            const live = mine.find(isLive);
-            const next = mine.find(isUpcoming);
-            const last = [...mine].reverse().find(isFinished);
+            const blocks = ids.map(sp => {
+                const team = favoriteTeam(sp);
+                const mine = [...store.values()].filter(m => sportOf(m) === sp && (isFav(m.homeTeam) || isFav(m.awayTeam))).sort(byTime);
+                const live = mine.find(isLive);
+                const next = mine.find(isUpcoming);
+                const last = [...mine].reverse().find(isFinished);
 
-            const cards = [];
-            if (live) cards.push(favCardHtml(live, 'In diretta'));
-            else if (last) cards.push(favCardHtml(last, 'Ultimo risultato'));
-            if (next) cards.push(favCardHtml(next, 'Prossima partita'));
+                const cards = [];
+                if (live) cards.push(favCardHtml(live, 'In diretta'));
+                else if (last) cards.push(favCardHtml(last, 'Ultimo risultato'));
+                if (next) cards.push(favCardHtml(next, 'Prossima partita'));
+
+                const head = ids.length > 1
+                    ? `<div class="favgroup-h">${crestHtml(team, 'sm')}<span class="fname">${escapeHtml(team.name)}</span><small>${escapeHtml(sportName(sp))}</small></div>`
+                    : '';
+                const body = cards.length
+                    ? `<div class="favcards">${cards.join('')}</div>`
+                    : `<div class="note">Nessuna partita di ${escapeHtml(team.name)} nelle competizioni seguite, nei prossimi giorni.</div>`;
+                return `<div class="favgroup">${head}${body}</div>`;
+            });
 
             favSection.hidden = false;
-            setHtml('fav', favContainer, cards.length
-                ? `<div class="favcards">${cards.join('')}</div>`
-                : `<div class="note">Nessuna partita di ${escapeHtml(team.name)} nelle competizioni seguite, nei prossimi giorni.</div>`);
+            setHtml('fav', favContainer, blocks.join(''));
         }
 
         function renderUpdated() {
@@ -2637,6 +2825,7 @@
             }
             setHtml('list', listContainer, html);
 
+            renderSportFilters();
             renderFavorite();
             renderSettingsMenu();
             renderUpdated();
@@ -2652,34 +2841,43 @@
             try { localStorage.setItem('sportscan:prefs', JSON.stringify({ sport: selectedSport, league: selectedLeague })); } catch (e) { /* storage non disponibile */ }
         }
 
+        let sportScrolled = null;
+
         function renderSportFilters() {
-            const container = $('sportContainer');
-            container.innerHTML = '';
-            [{ id: '', name: 'Tutti gli sport' }, ...SPORTS].forEach(sp => {
-                const btn = document.createElement('button');
-                btn.className = 'chip';
-                btn.type = 'button';
-                btn.textContent = sp.name;
-                if ((selectedSport || '') === sp.id) btn.classList.add('active');
-                btn.addEventListener('click', () => {
-                    selectedSport = sp.id || null;
-                    if (selectedLeague && selectedSport && leagues.find(l => l.code === selectedLeague)?.sport !== selectedSport) selectedLeague = null;
-                    savePrefs();
-                    renderSportFilters();
-                    renderLeagueFilters();
-                    if (view === 'standings' && selectedLeague) loadStandings(selectedLeague);
-                    render();
-                });
-                container.appendChild(btn);
-            });
-            scrollActiveChip(false, 'sportContainer');
-            updateChipNav();
+            const live = new Set();
+            for (const m of store.values()) if (isLive(m)) live.add(sportOf(m));
+            const star = '<svg class="spstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9 6.7 19.7l1.1-5.9L3.5 9.7l5.9-.8z"/></svg>';
+            const html = [{ id: '', short: 'Tutti' }, ...SPORTS].map(sp => {
+                const on = (selectedSport || '') === sp.id;
+                const hasLive = sp.id ? live.has(sp.id) : live.size > 0;
+                const hasFav = sp.id && favorites[sp.id];
+                return `<button type="button" class="sp${on ? ' active' : ''}" data-sport="${sp.id}" aria-pressed="${on ? 'true' : 'false'}">${escapeHtml(sp.short)}${hasLive ? '<span class="spdot" title="In diretta"></span>' : ''}${hasFav ? star : ''}</button>`;
+            }).join('');
+            setHtml('sports', $('sportContainer'), html);
+            const key = selectedSport || '';
+            if (sportScrolled !== key) {
+                sportScrolled = key;
+                scrollActiveChip(false, 'sportContainer');
+            }
+        }
+
+        function chooseSport(id) {
+            selectedSport = id || null;
+            if (!selectedSport) selectedLeague = null;
+            else if (selectedLeague && leagues.find(l => l.code === selectedLeague)?.sport !== selectedSport) selectedLeague = null;
+            savePrefs();
+            renderSportFilters();
+            renderLeagueFilters();
+            if (view === 'standings' && selectedLeague) loadStandings(selectedLeague);
+            scrollActiveChip(true, 'sportContainer');
+            render();
         }
 
         function renderLeagueFilters() {
             const container = $('leagueFilterContainer');
             container.innerHTML = '';
             const list = leagues.filter(l => !selectedSport || l.sport === selectedSport);
+            $('chipBar').hidden = !(selectedSport && list.length > 1);   // le competizioni compaiono solo se lo sport ne ha più d'una
             [{ code: '', name: selectedSport ? 'Tutte' : 'Tutte le competizioni' }, ...list].forEach(league => {
                 const btn = document.createElement('button');
                 btn.className = 'chip';
@@ -2704,8 +2902,7 @@
 
                 // ---- Frecce del selettore competizioni ----
 const CHIPROWS = [
-            { chips: 'leagueFilterContainer', bar: 'chipBar', prev: 'chipPrev', next: 'chipNext' },
-            { chips: 'sportContainer', bar: 'sportBar', prev: 'sportPrev', next: 'sportNext' }
+            { chips: 'leagueFilterContainer', bar: 'chipBar', prev: 'chipPrev', next: 'chipNext' }
         ];
 
         function updateChipNav() {
@@ -2720,7 +2917,7 @@ const CHIPROWS = [
 
         function scrollActiveChip(smooth, id = 'leagueFilterContainer') {
             const chips = $(id);
-            const active = chips.querySelector('.chip.active');
+            const active = chips.querySelector('.chip.active, .sp.active');
             if (!active) return;
             chips.scrollTo({
                 left: Math.max(0, active.offsetLeft - (chips.clientWidth - active.offsetWidth) / 2),
@@ -2884,7 +3081,7 @@ const CHIPROWS = [
                 weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
             }));
             $('todayBtn').hidden = cur === today;
-            $('datePicker').value = cur;
+            if (calOpen) renderCal();
 
             let html = '';
             for (let i = -STRIP_RADIUS; i <= STRIP_RADIUS; i++) {
@@ -2896,6 +3093,65 @@ const CHIPROWS = [
             dayStrip.innerHTML = html;
             const sel = dayStrip.querySelector('.sel');
             if (sel) dayStrip.scrollLeft = sel.offsetLeft - (dayStrip.clientWidth - sel.offsetWidth) / 2;
+        }
+
+        // ---- Calendario ----
+        let calOpen = false;
+        let calMode = 'days';           // days | months
+        let calMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+        const CAL_WD = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
+
+        function setCal(open) {
+            if (open === calOpen) return;
+            calOpen = open;
+            $('calPop').hidden = !open;
+            $('calBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) {
+                calMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+                calMode = 'days';
+                renderCal();
+                $('calPop').querySelector('.cd.sel')?.focus();
+            }
+        }
+
+        function renderCal() {
+            const now = new Date();
+            const today = formatDate(now);
+            const cur = formatDate(currentDate);
+            const y = calMonth.getFullYear();
+            const mo = calMonth.getMonth();
+            const arrow = (n, label, icon) => `<button type="button" class="cal-nav" data-cal-nav="${n}" aria-label="${label}"><svg><use href="#${icon}"/></svg></button>`;
+            let html;
+
+            if (calMode === 'months') {
+                const months = Array.from({ length: 12 }, (_, i) => {
+                    const name = cap(new Date(y, i, 1).toLocaleDateString('it-IT', { month: 'short' }).replace('.', ''));
+                    const sel = i === currentDate.getMonth() && y === currentDate.getFullYear();
+                    const tod = i === now.getMonth() && y === now.getFullYear();
+                    return `<button type="button" class="cm${sel ? ' sel' : ''}${tod ? ' today' : ''}" data-cal-month="${i}">${escapeHtml(name)}</button>`;
+                }).join('');
+                html = `<div class="cal-head">${arrow(-12, 'Anno precedente', 'i-left')}<span class="cal-title static">${y}</span>${arrow(12, 'Anno successivo', 'i-right')}</div><div class="cal-months">${months}</div>`;
+            } else {
+                const first = new Date(y, mo, 1);
+                const start = new Date(y, mo, 1 - ((first.getDay() + 6) % 7));   // la settimana parte da lunedì
+                let cells = '';
+                for (let i = 0; i < 42; i++) {
+                    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+                    const key = formatDate(d);
+                    const cls = ['cd'];
+                    if (d.getMonth() !== mo) cls.push('out');
+                    if (key === cur) cls.push('sel');
+                    if (key === today) cls.push('today');
+                    const label = d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                    cells += `<button type="button" class="${cls.join(' ')}" data-cal-day="${key}" aria-pressed="${key === cur ? 'true' : 'false'}" aria-label="${escapeHtml(label)}">${d.getDate()}</button>`;
+                }
+                const title = cap(calMonth.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }));
+                html = `<div class="cal-head">${arrow(-1, 'Mese precedente', 'i-left')}<button type="button" class="cal-title" data-cal-mode aria-label="Scegli mese e anno">${escapeHtml(title)}<span class="caret"></span></button>${arrow(1, 'Mese successivo', 'i-right')}</div>
+                    <div class="cal-wd">${CAL_WD.map(w => `<span>${w}</span>`).join('')}</div>
+                    <div class="cal-grid">${cells}</div>`;
+            }
+            html += '<div class="cal-foot"><button type="button" data-cal-today>Oggi</button><button type="button" data-cal-close>Chiudi</button></div>';
+            setHtml('cal', $('calPop'), html);
         }
 
         // ---- Caricamento e aggiornamento ----
@@ -3353,7 +3609,7 @@ const CHIPROWS = [
         }
 
         function dlgBodyHtml(m, d, det, tab) {
-            if (tab === 'pronostico') return predFormHtml(m);
+            if (tab === 'pronostico') return predFormHtml(m) + '<div class="commbox" id="commBox"></div>';
             if (m.kind) return tab === 'classifica' ? raceTableHtml(m) : individualInfoHtml(m);
             if (!d) {
                 if (det.error) {
@@ -3386,9 +3642,10 @@ const CHIPROWS = [
                 `<button type="button" class="tab" role="tab" data-tab="${t.id}" aria-selected="${t.id === openTab ? 'true' : 'false'}">${t.label}${t.badge ? `<span class="badge">${t.badge}</span>` : ''}</button>`
             ).join(''));
             setHtml('dlgBody', dlgBody, dlgBodyHtml(m, d, det, openTab));
+            if (openTab === 'pronostico') fillCommunity();
         }
 
-        // ---- Pronostici (salvati sul dispositivo) ----
+        // ---- Pronostici (salvati sul dispositivo e, se Firebase è attivo, anche online) ----
         function readPreds() {
             try {
                 const v = JSON.parse(localStorage.getItem(PRED_KEY) || '{}');
@@ -3442,6 +3699,7 @@ const CHIPROWS = [
                 home: { name: m.homeTeam.name }, away: { name: m.awayTeam.name }, fin: null
             };
             savePreds();
+            cloudSync(preds[m.id]);
             lastHtml.dlgBody = null;
             render();
         }
@@ -3480,6 +3738,7 @@ const CHIPROWS = [
                 fin: preds[m.id]?.fin || null
             };
             savePreds();
+            cloudSync(preds[m.id]);
             lastHtml.dlgBody = null;
             render();
         }
@@ -3562,6 +3821,122 @@ const CHIPROWS = [
             return `<section class="section"><div class="section-head"><h2>I tuoi pronostici</h2><span class="count">${list.length}</span></div><div class="ptiles">${tile(pts, 'Punti')}${tile(exact, 'Risultati esatti')}${tile(good, 'Esiti giusti')}${tile(acc, done.length ? 'Precisione su ' + done.length : 'Precisione')}</div></section><section class="group"><div class="prows">${rows}</div></section>`;
         }
 
+        // ---- Pronostici condivisi (Firebase) ----
+        // Se Firebase non è configurato (vedi lo <script type="module"> in fondo) tutto questo resta spento
+        // e i pronostici funzionano solo sul dispositivo, come prima.
+        const cloud = () => (window.SSCloud && window.SSCloud.enabled ? window.SSCloud : null);
+        const commCache = new Map();      // id partita -> { ts, data, loading, error }
+        const COMM_FRESH_MS = 60000;
+        const pctOf = (n, tot) => tot ? Math.round(n / tot * 100) : 0;
+        const dec = v => v == null ? '–' : Number(v).toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+        function cloudDoc(p) {
+            const sp = p.sport || 'soccer';
+            if (p.pick) return { k: 'p', pid: String(p.pick.id), pn: String(p.pick.name || '').slice(0, 80), sp };
+            return { k: 's', h: p.h, a: p.a, o: outcome(p.h, p.a), sp };
+        }
+
+        function cloudSync(p) {
+            const c = cloud();
+            if (!c || !p) return;
+            c.save(p.id, cloudDoc(p)).then(() => {
+                if (preds[p.id] === p) { p.cs = 1; savePreds(); }
+                commCache.delete(String(p.id));
+                fillCommunity();
+            }).catch(err => console.warn('Sportscan: pronostico non salvato online', err));
+        }
+
+        function cloudDrop(id) {
+            const c = cloud();
+            if (!c) return;
+            c.remove(id).then(() => {
+                commCache.delete(String(id));
+                fillCommunity();
+            }).catch(err => console.warn('Sportscan: pronostico non eliminato online', err));
+        }
+
+        // Carica online i pronostici fatti prima che Firebase fosse attivo (solo partite non ancora iniziate)
+        function syncUnsynced() {
+            const c = cloud();
+            if (!c) return;
+            for (const p of Object.values(preds)) {
+                if (p.cs || !p.utc || new Date(p.utc).getTime() <= Date.now()) continue;
+                c.save(p.id, cloudDoc(p)).then(() => { if (preds[p.id] === p) { p.cs = 1; savePreds(); } }).catch(() => {});
+            }
+        }
+
+        function communityHtml(m, st) {
+            const head = '<h3>Cosa pensa la community</h3>';
+            if (!st || !st.n) return `<div class="comm">${head}<p class="cnote">Ancora nessun pronostico per questa partita. Sii il primo!</p></div>`;
+            const tot = st.n;
+            const label = tot === 1 ? '1 pronostico' : `${tot} pronostici`;
+            const row = (name, n, top) => `<div class="crow${top ? ' top' : ''}"><span class="cl">${escapeHtml(name)}</span><span class="ct"><i style="width:${pctOf(n, tot)}%"></i></span><span class="cp">${pctOf(n, tot)}%</span></div>`;
+
+            if (st.kind === 'pick') {
+                const picks = st.picks.slice(0, 6);
+                const lead = picks[0];
+                const tie = picks.length > 1 && picks[1].n === lead.n;
+                const rows = picks.map((p, i) => row(p.name, p.n, i === 0 && !tie)).join('');
+                const text = tie
+                    ? `Nessun favorito netto su ${label}.`
+                    : `Favorito della community: <b>${escapeHtml(lead.name)}</b> · ${pctOf(lead.n, tot)}% su ${label}.`;
+                return `<div class="comm">${head}${rows}<p class="clead">${text}</p></div>`;
+            }
+
+            const names = { '1': m.homeTeam.name, '2': m.awayTeam.name, 'X': 'Pareggio' };
+            const rows = ['1', 'X', '2'].filter(k => k !== 'X' || st.counts.X > 0).map(k => row(names[k], st.counts[k], st.fav === k)).join('');
+            const lines = [];
+            if (st.fav) {
+                const who = st.fav === 'X' ? 'Esito prevalente' : 'Squadra prevalente';
+                lines.push(`${who}: <b>${escapeHtml(names[st.fav])}</b> · ${pctOf(st.counts[st.fav], tot)}% su ${label}.`);
+            } else {
+                lines.push(`Nessuna squadra prevalente: i pronostici sono in equilibrio (${label}).`);
+            }
+            lines.push(`Risultato medio pronosticato: <b>${dec(st.avgH)} – ${dec(st.avgA)}</b> <span class="cmuted">(${escapeHtml(m.homeTeam.name)} – ${escapeHtml(m.awayTeam.name)})</span>`);
+            if (st.fav && st.favAvg) {
+                const sup = st.fav === 'X' ? 'sul pareggio' : `su <b>${escapeHtml(names[st.fav])}</b>`;
+                lines.push(`Chi punta ${sup} prevede in media <b>${dec(st.favAvg.h)} – ${dec(st.favAvg.a)}</b>.`);
+            }
+            return `<div class="comm">${head}${rows}${lines.map(l => `<p class="clead">${l}</p>`).join('')}</div>`;
+        }
+
+        function loadComm(m) {
+            const key = String(m.id);
+            const prev = commCache.get(key);
+            commCache.set(key, { ts: Date.now(), data: prev?.data, loading: true });
+            cloud().stats(m.id, m.kind ? 'pick' : 'score')
+                .then(data => commCache.set(key, { ts: Date.now(), data }))
+                .catch(err => {
+                    console.warn('Sportscan: pronostici della community non disponibili', err);
+                    commCache.set(key, { ts: Date.now(), data: prev?.data, error: true });
+                })
+                .finally(fillCommunity);
+        }
+
+        // Il blocco community si aggiorna da solo, senza ridisegnare il resto della scheda (così non si perdono i numeri che stai scrivendo)
+        function fillCommunity() {
+            const box = $('commBox');
+            if (!box || !dlg.open || openTab !== 'pronostico') return;
+            const m = store.get(openId) || dlgMatch;
+            if (!m) return;
+            let html = '';
+            if (cloud()) {
+                const e = commCache.get(String(m.id));
+                if (!e || (!e.loading && Date.now() - e.ts > COMM_FRESH_MS)) loadComm(m);
+                const cur = commCache.get(String(m.id));
+                const head = '<h3>Cosa pensa la community</h3>';
+                if (cur.data) html = communityHtml(m, cur.data);
+                else if (cur.error) html = `<div class="comm">${head}<p class="cnote">I pronostici degli altri non sono disponibili al momento.</p></div>`;
+                else html = `<div class="comm">${head}<p class="cnote">Carico i pronostici degli altri…</p></div>`;
+            }
+            if (box._sig !== html) {
+                box._sig = html;
+                box.innerHTML = html;
+            }
+        }
+
+        window.addEventListener('sscloud', () => { syncUnsynced(); fillCommunity(); });
+
         // ---- Temi ----
         let themePref = (() => {
             try { return localStorage.getItem(THEME_KEY) || localStorage.getItem('footscan:theme') || 'night'; } catch (e) { return 'night'; }
@@ -3575,14 +3950,14 @@ const CHIPROWS = [
             const themes = THEMES.map(t =>
                 `<button type="button" class="theme-opt" data-theme-id="${t.id}" aria-pressed="${t.id === themePref ? 'true' : 'false'}"><span class="sw" style="background:${t.swatch}"><i style="background:${t.dot}"></i></span>${t.name}</button>`
             ).join('');
-            let fav;
-            if (favorite) {
-                const team = favoriteTeam();
-                fav = `<div class="set-fav">${crestHtml(team, 'sm')}<span class="fname">${escapeHtml(team.name)}</span><button type="button" id="favClear">Rimuovi</button></div>`;
-            } else {
-                fav = '<p class="set-empty">Nessuna squadra scelta. Tocca la stella accanto a una squadra per sceglierla come preferita.</p>';
-            }
-            setHtml('settings', $('themeMenu'), `<section><h2>Squadra preferita</h2>${fav}</section><section><h2>Tema</h2><div class="theme-grid">${themes}</div></section>`);
+            const rows = SPORTS.filter(x => favorites[x.id]).map(x => {
+                const team = favoriteTeam(x.id);
+                return `<div class="set-fav">${crestHtml(team, 'sm')}<span class="fname">${escapeHtml(team.name)}</span><span class="fsport">${escapeHtml(x.name)}</span><button type="button" data-fav-clear="${x.id}">Rimuovi</button></div>`;
+            });
+            const fav = rows.length
+                ? `<div class="set-favs">${rows.join('')}</div>`
+                : '<p class="set-empty">Nessuna squadra scelta. Tocca la stella accanto a una squadra: puoi sceglierne una per ogni sport.</p>';
+            setHtml('settings', $('themeMenu'), `<section><h2>Squadre preferite</h2>${fav}</section><section><h2>Tema</h2><div class="theme-grid">${themes}</div></section>`);
         }
 
         function applyTheme(pref, save = true) {
@@ -3626,23 +4001,15 @@ const CHIPROWS = [
             $('todayBtn').addEventListener('click', () => setDate(new Date()));
             $('themeBtn').addEventListener('click', () => setThemeMenu($('themeMenu').hidden));
 
-            const picker = $('datePicker');
-            $('calBtn').addEventListener('click', () => {
-                try { picker.showPicker(); } catch (e) { picker.focus(); picker.click(); }
-            });
-            picker.addEventListener('change', () => {
-                if (picker.value) setDate(parseDay(picker.value));
-            });
-
             document.addEventListener('keydown', event => {
-                if (event.key === 'Escape') setThemeMenu(false);
+                if (event.key === 'Escape') { setThemeMenu(false); setCal(false); }
                 if (event.key === 'Enter' && event.target.classList?.contains('pin')) savePredFromForm();
             });
 
             // Scorrendo col dito a destra/sinistra si cambia giorno
             let sx = 0, sy = 0, track = false;
             document.addEventListener('touchstart', event => {
-                track = event.touches.length === 1 && view === 'matches' && !dlg.open && !event.target.closest('.chips, .strip, .stbl-wrap, .theme-menu');
+                track = event.touches.length === 1 && view === 'matches' && !dlg.open && !event.target.closest('.chips, .sporttabs, .strip, .stbl-wrap, .theme-menu, .cal');
                 sx = event.touches[0].clientX;
                 sy = event.touches[0].clientY;
             }, { passive: true });
@@ -3657,9 +4024,24 @@ const CHIPROWS = [
             document.addEventListener('click', event => {
                 const t = event.target;
                 if (!t.closest('.theme-wrap')) setThemeMenu(false);
+                if (!t.closest('.datewrap')) setCal(false);
+
+                const spBtn = t.closest('.sp');
+                if (spBtn) { chooseSport(spBtn.dataset.sport); return; }
+
+                if (t.closest('#calBtn')) { setCal(!calOpen); return; }
+                const calNav = t.closest('[data-cal-nav]');
+                if (calNav) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + parseInt(calNav.dataset.calNav, 10), 1); renderCal(); return; }
+                if (t.closest('[data-cal-mode]')) { calMode = 'months'; renderCal(); return; }
+                const calMon = t.closest('[data-cal-month]');
+                if (calMon) { calMonth = new Date(calMonth.getFullYear(), parseInt(calMon.dataset.calMonth, 10), 1); calMode = 'days'; renderCal(); return; }
+                const calDay = t.closest('[data-cal-day]');
+                if (calDay) { setCal(false); setDate(parseDay(calDay.dataset.calDay)); return; }
+                if (t.closest('[data-cal-today]')) { setCal(false); setDate(new Date()); return; }
+                if (t.closest('[data-cal-close]')) { setCal(false); return; }
 
                 const star = t.closest('.star');
-                if (star) { toggleFavorite(star.dataset.key, star.dataset.name, star.dataset.logo); return; }
+                if (star) { toggleFavorite(star.dataset.key, star.dataset.name, star.dataset.logo, star.dataset.sport); return; }
 
                 const viewBtn = t.closest('[data-view]');
                 if (viewBtn) {
@@ -3696,14 +4078,14 @@ const CHIPROWS = [
                 }
 
                 const predDel = t.closest('[data-pred-del]');
-                if (predDel) { delete preds[predDel.dataset.predDel]; savePreds(); lastHtml.dlgBody = null; render(); return; }
+                if (predDel) { delete preds[predDel.dataset.predDel]; cloudDrop(predDel.dataset.predDel); savePreds(); lastHtml.dlgBody = null; render(); return; }
 
                 const predOpen = t.closest('[data-pred]');
                 if (predOpen) { openMatch(predOpen.dataset.pred, true, 'pronostico'); return; }
 
                 if (t.closest('[data-pred-save]')) { savePredFromForm(); return; }
 
-                if (t.closest('[data-pred-clear]')) { delete preds[openId]; savePreds(); lastHtml.dlgBody = null; render(); return; }
+                if (t.closest('[data-pred-clear]')) { delete preds[openId]; cloudDrop(openId); savePreds(); lastHtml.dlgBody = null; render(); return; }
 
                 const open = t.closest('.open');
                 if (open) { openMatch(open.dataset.id); return; }
@@ -3720,7 +4102,8 @@ const CHIPROWS = [
                 const themeOpt = t.closest('.theme-opt');
                 if (themeOpt) { applyTheme(themeOpt.dataset.themeId); return; }
 
-                if (t.closest('#favClear')) { favorite = null; saveFavorite(); render(); return; }
+                const favClr = t.closest('[data-fav-clear]');
+                if (favClr) { delete favorites[favClr.dataset.favClear]; saveFavorites(); render(); return; }
 
                 const tab = t.closest('.tab');
                 if (tab) {
@@ -3751,6 +4134,102 @@ const CHIPROWS = [
         }
 
         init();
+    </script>
+    <script type="module">
+        // Pronostici condivisi con Firebase (Authentication anonima + Firestore).
+        // Incolla qui la configurazione web del tuo progetto:
+        // Console Firebase → Impostazioni progetto → Le tue app → App web → "Configurazione SDK".
+        // Finché apiKey e projectId sono vuoti, Sportscan funziona come prima (pronostici solo sul dispositivo).
+        const firebaseConfig = {
+            apiKey: 'AIzaSyCYwTmAAoLHnp_2DwBqDzmXCgwlTSbgwHg',
+            authDomain: 'spostscan.firebaseapp.com',
+            projectId: 'spostscan',
+            appId: '1:1056431661086:web:b7c4654326929730ef8e0f'
+        };
+
+        (async () => {
+            if (!firebaseConfig.apiKey || !firebaseConfig.projectId) return;
+            try {
+                const base = 'https://www.gstatic.com/firebasejs/11.0.2/';
+                const [appMod, authMod, fs] = await Promise.all([
+                    import(base + 'firebase-app.js'),
+                    import(base + 'firebase-auth.js'),
+                    import(base + 'firebase-firestore.js')
+                ]);
+                const app = appMod.initializeApp(firebaseConfig);
+                const auth = authMod.getAuth(app);
+                const db = fs.getFirestore(app);
+
+                // Ogni browser ha un utente anonimo: un solo pronostico per partita, nessun account da creare.
+                const ready = (async () => {
+                    await auth.authStateReady();
+                    if (!auth.currentUser) await authMod.signInAnonymously(auth);
+                    return auth.currentUser.uid;
+                })();
+
+                const cid = id => String(id).replace(/[\/\s.]+/g, '_').slice(0, 150);
+                const col = id => fs.collection(db, 'matches', cid(id), 'preds');
+                const agg = (q, spec) => fs.getAggregateFromServer(q, spec).then(r => r.data());
+
+                window.SSCloud = {
+                    enabled: true,
+                    ready,
+
+                    async save(id, data) {
+                        const uid = await ready;
+                        await fs.setDoc(fs.doc(db, 'matches', cid(id), 'preds', uid), { ...data, t: fs.serverTimestamp() });
+                    },
+
+                    async remove(id) {
+                        const uid = await ready;
+                        await fs.deleteDoc(fs.doc(db, 'matches', cid(id), 'preds', uid));
+                    },
+
+                    // kind 'score': partite con risultato (conteggi e medie calcolati dal server)
+                    // kind 'pick': gare e sfide (vincitore scelto)
+                    async stats(id, kind) {
+                        await ready;
+                        const c = col(id);
+                        if (kind === 'pick') {
+                            const snap = await fs.getDocs(fs.query(c, fs.limit(300)));
+                            const tally = new Map();
+                            let n = 0;
+                            snap.forEach(d => {
+                                const v = d.data();
+                                if (v.k !== 'p' || !v.pid) return;
+                                n++;
+                                const e = tally.get(v.pid) || { id: v.pid, name: v.pn || v.pid, n: 0 };
+                                e.n++;
+                                tally.set(v.pid, e);
+                            });
+                            return { kind: 'pick', n, picks: [...tally.values()].sort((x, y) => y.n - x.n) };
+                        }
+
+                        const one = k => agg(fs.query(c, fs.where('o', '==', k)), { n: fs.count() });
+                        const [tot, c1, cx, c2] = await Promise.all([
+                            agg(c, { n: fs.count(), h: fs.average('h'), a: fs.average('a') }),
+                            one('1'), one('X'), one('2')
+                        ]);
+                        const counts = { '1': c1.n, 'X': cx.n, '2': c2.n };
+                        const top = Object.entries(counts).sort((x, y) => y[1] - x[1]);
+                        const fav = tot.n > 0 && top[0][1] > top[1][1] ? top[0][0] : null;
+
+                        // Media del risultato tra chi ha scelto l'esito prevalente (al massimo 100 pronostici)
+                        let favAvg = null;
+                        if (fav) {
+                            const snap = await fs.getDocs(fs.query(c, fs.where('o', '==', fav), fs.limit(100)));
+                            let sh = 0, sa = 0, k = 0;
+                            snap.forEach(d => { const v = d.data(); sh += v.h; sa += v.a; k++; });
+                            if (k) favAvg = { h: sh / k, a: sa / k, n: k };
+                        }
+                        return { kind: 'score', n: tot.n, avgH: tot.h, avgA: tot.a, counts, fav, favAvg };
+                    }
+                };
+                window.dispatchEvent(new Event('sscloud'));
+            } catch (err) {
+                console.warn('Sportscan: Firebase non disponibile, i pronostici restano sul dispositivo.', err);
+            }
+        })();
     </script>
 </body>
 </html>
