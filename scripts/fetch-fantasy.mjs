@@ -44,7 +44,9 @@ for (const t of teamList) {
     const k = `${t.id}|${n}`;
     if (!role || !n || seen.has(k)) continue;
     seen.add(k);
-    players.push({ k, n, f: a.fullName || a.displayName || n, r: role, j: String(a.jersey || ''), t: String(t.id), tn: t.displayName });
+    const p = { k, n, f: a.fullName || a.displayName || n, r: role, j: String(a.jersey || ''), t: String(t.id), tn: t.displayName };
+    if (a.headshot?.href) p.i = a.headshot.href;   // foto del giocatore, quando ESPN la fornisce
+    players.push(p);
   }
 }
 const ORDER = { P: 0, D: 1, C: 2, A: 3 };

@@ -1727,6 +1727,15 @@
         .fa-pdot { fill: var(--accent); }
         .fa-pnum { fill: var(--accent-ink); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
         .fa-pname-svg { fill: var(--text); font-size: 11px; font-weight: 600; }
+        .fa-pini { fill: #fff; font-size: 11px; font-weight: 700; }
+        .fa-pnumbg { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+        .fa-pbadgenum { fill: var(--text); font-size: 9px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .fa-face { position: relative; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; background: hsl(var(--fh, 210) 40% 40%); color: #fff; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.02em; }
+        .fa-face b { font-weight: 700; }
+        .fa-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+        .fa-invite .fa-row { align-items: stretch; }
+        .fa-invite .fa-input { flex: 1 1 180px; width: auto; font-size: 0.85rem; }
+        .fa-invite .pbtn { flex: 0 0 auto; }
 
         @media (max-width: 680px) {
             .ptiles { grid-template-columns: repeat(2, 1fr); }
@@ -3081,13 +3090,25 @@ const CHIPROWS = [
         const FA_ORDER = 'PDCA';
         const FA_START_CREDITS = 500;
         const FA_REWARD = { exact: 40, win: 25, outcome: 15 };   // crediti per pronostico giusto: esatto, vincitore, solo esito
+        const FA_REFERRAL_BONUS = 100;   // crediti per ogni amico che crea l'account con il tuo link
+        const FA_REF_KEY = 'ss_ref';     // link di invito ricevuto, tenuto finché l'account non è creato
+        // Link di invito: ?ref=UID. Lo salvo nel browser e tolgo il parametro dall'indirizzo.
+        (function faCaptureRef() {
+            const ref = new URLSearchParams(location.search).get('ref');
+            if (!ref || !/^[A-Za-z0-9]{6,60}$/.test(ref)) return;
+            try { localStorage.setItem(FA_REF_KEY, ref); } catch (err) { /* memoria del browser non disponibile */ }
+            const url = new URL(location.href);
+            url.searchParams.delete('ref');
+            history.replaceState(null, '', url.pathname + url.search + url.hash);
+        })();
         const faState = {
             user: undefined,            // undefined = da verificare · null = non connesso · { uid, email }
             teamName: '', lineup: [], teamLoaded: false, teamLoading: false, saved: false,
             players: null, stats: null, dataLoading: false, dataError: '',
             board: null, boardLoading: false, boardError: '',
             role: 'ALL', q: '', email: '', pass: '', msg: '', busy: false,
-            wallet: null, claimed: [], hasDoc: false, syncing: false   // crediti totali guadagnati, pronostici già premiati, documento esistente
+            wallet: null, claimed: [], hasDoc: false, syncing: false,   // crediti totali guadagnati, pronostici già premiati, documento esistente
+            refCount: 0, shareMsg: ''   // amici arrivati con il tuo link, esito dell'ultima condivisione
         };
         const faSlim = p => ({ k: p.k, n: p.n, r: p.r, tid: p.tid || p.t, tn: p.tn, c: p.c || 0 });
 
@@ -3154,6 +3175,16 @@ const CHIPROWS = [
                 gained += FA_REWARD[r] || 0;
                 ids.push(id);
             }
+            // Amici invitati col tuo link: ogni amico conta una sola volta (la chiave è salvata in "claimed")
+            let refIds = [];
+            try { refIds = await window.SSAuth.referralIds(); } catch (err) { refIds = []; }
+            faState.refCount = refIds.length;
+            refIds.forEach(rid => {
+                const key = 'r|' + rid;
+                if (done.has(key)) return;
+                gained += FA_REFERRAL_BONUS;
+                ids.push(key);
+            });
             if (!ids.length && faState.hasDoc) return;
             const wallet = faState.wallet + gained;
             const claimed = [...faState.claimed, ...ids];
@@ -3178,9 +3209,53 @@ const CHIPROWS = [
             return null;
         }
 
+        // Iniziali per il segnaposto quando manca la foto: prime lettere del cognome (o delle prime due parole)
+        function faInitials(name) {
+            const w = String(name || '').trim().split(/\s+/).filter(Boolean);
+            if (!w.length) return '?';
+            if (w.length > 1) return (w[0][0] + w[1][0]).toUpperCase();
+            return w[0].slice(0, 2).toUpperCase();
+        }
+
+        // Dati del giocatore con la foto della rosa (le squadre salvate non la contengono)
+        function faFull(p) {
+            const f = (faState.players || []).find(x => x.k === p.k);
+            return f && f.i ? { ...p, i: f.i } : p;
+        }
+
+        // Faccia del giocatore: foto quando c'è, altrimenti un cerchio colorato con le iniziali
+        function faFaceHtml(p) {
+            const hue = [...String(p.k || p.n)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0);
+            const pic = p.i ? `<img src="${escapeHtml(p.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+            return `<span class="fa-face" style="--fh:${hue}"><b>${escapeHtml(faInitials(p.n))}</b>${pic}</span>`;
+        }
+
+        function faInviteUrl() {
+            return `${location.origin}${location.pathname}?ref=${faState.user ? faState.user.uid : ''}`;
+        }
+
+        function faInviteHtml() {
+            return `<section class="section fa-invite"><div class="section-head"><h2>Invita un amico</h2><span class="count">${faState.refCount} invitati</span></div>
+<p class="fa-hint">Mandagli il tuo link: quando crea l’account con quel link ricevi ${FA_REFERRAL_BONUS} crediti extra.</p>
+<div class="fa-row"><input class="fa-input" readonly value="${escapeHtml(faInviteUrl())}" onclick="this.select()"><button type="button" class="pbtn primary" data-fa="share">Condividi</button></div>
+<p class="fa-msg">${escapeHtml(faState.shareMsg)}</p></section>`;
+        }
+
+        // Se l'account c'è già e il link di invito è salvato nel browser, l'invito viene registrato una volta sola
+        async function faTryReferral() {
+            if (!window.SSAuth || !window.SSAuth.joinReferral) return;
+            let ref = '';
+            try { ref = localStorage.getItem(FA_REF_KEY) || ''; } catch (err) { ref = ''; }
+            if (!ref) return;
+            const done = await window.SSAuth.joinReferral(ref).catch(() => false);
+            if (done) { try { localStorage.removeItem(FA_REF_KEY); } catch (err) { /* nulla da fare */ } }
+        }
+
         function faOpen() {
             if (!window.SSAuth) return;
+            faTryReferral();
             faLoadData();
+
             if (faState.user && !faState.teamLoaded && !faState.teamLoading) faLoadTeam();
             if (faState.user && !faState.board && !faState.boardLoading) faLoadBoard();
             if (faState.user && faState.teamLoaded) faSyncWallet();
@@ -3245,6 +3320,19 @@ const CHIPROWS = [
                 render();
                 return;
             }
+            if (action === 'share') {
+                const url = faInviteUrl();
+                const data = { title: 'SportScan', text: 'Gioca al fantacalcio con me su SportScan: iscriviti con il mio link e ricevi crediti extra!', url };
+                try {
+                    if (navigator.share) { await navigator.share(data); faState.shareMsg = 'Link condiviso ✓'; }
+                    else { await navigator.clipboard.writeText(url); faState.shareMsg = 'Link copiato ✓'; }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;   // condivisione annullata dall'utente
+                    faState.shareMsg = 'Non riesco a condividere: copia il link qui sopra.';
+                }
+                render();
+                return;
+            }
             if (action === 'role') { faState.role = id; render(); return; }
             if (action === 'add') {
                 const p = (faState.players || []).find(x => x.k === id);
@@ -3288,7 +3376,7 @@ const CHIPROWS = [
             const shown = list.slice(0, 80);
             const rows = shown.map(p => {
                 const pts = faPts(p.k);
-                const head = `<span class="fa-role">${p.r}</span><span class="fa-pname">${escapeHtml(p.f)}<small>${escapeHtml(p.tn)}</small></span><span class="fa-price">${p.c} cr</span><b class="fa-ppts">${pts}</b>`;
+                const head = `${faFaceHtml(p)}<span class="fa-role">${p.r}</span><span class="fa-pname">${escapeHtml(p.f)}<small>${escapeHtml(p.tn)}</small></span><span class="fa-price">${p.c} cr</span><b class="fa-ppts">${pts}</b>`;
                 if (inside.has(p.k)) return `<div class="fa-prow">${head}<button type="button" class="fa-tog rem" data-fa="remove" data-id="${escapeHtml(p.k)}">Togli</button></div>`;
                 const err = faAddError(p);
                 return `<div class="fa-prow">${head}<button type="button" class="fa-tog" data-fa="add" data-id="${escapeHtml(p.k)}"${err ? ` disabled title="${escapeHtml(err)}"` : ''}>Aggiungi</button></div>`;
@@ -3309,6 +3397,7 @@ const CHIPROWS = [
             const groups = { P: [], D: [], C: [], A: [] };
             faState.lineup.forEach(p => { if (groups[p.r]) groups[p.r].push(p); });
             let dots = '';
+            let clipN = 0;   // id unici per le maschere circolari delle foto nel campo
             Object.keys(groups).forEach(r => {
                 const list = groups[r].slice().sort((a, b) => a.n.localeCompare(b.n));
                 list.forEach((p, i) => {
@@ -3316,7 +3405,10 @@ const CHIPROWS = [
                     const y = H * yOf[r];
                     const num = jerseyOf(p.k) || '•';
                     const name = p.n.length > 12 ? p.n.slice(0, 11) + '…' : p.n;
-                    dots += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="15" class="fa-pdot"/><text y="5" text-anchor="middle" class="fa-pnum">${escapeHtml(num)}</text><text y="34" text-anchor="middle" class="fa-pname-svg">${escapeHtml(name)}</text></g>`;
+                    const pl = faFull(p);
+                    const cid = 'fac' + (clipN++);
+                    const pic = pl.i ? `<image href="${escapeHtml(pl.i)}" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})"/>` : '';
+                    dots += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><clipPath id="${cid}"><circle r="18"/></clipPath><circle r="18" class="fa-pdot"/><text y="5" text-anchor="middle" class="fa-pini">${escapeHtml(faInitials(p.n))}</text>${pic}<g transform="translate(15 -15)"><circle r="8" class="fa-pnumbg"/><text y="3.5" text-anchor="middle" class="fa-pbadgenum">${escapeHtml(num)}</text></g><text y="34" text-anchor="middle" class="fa-pname-svg">${escapeHtml(name)}</text></g>`;
                 });
             });
             return `<div class="fa-pitch-wrap"><svg viewBox="0 0 ${W} ${H}" class="fa-pitch" role="img" aria-label="Formazione">
@@ -3333,7 +3425,7 @@ ${dots}
         function faTeamHtml() {
             const errs = faSaveErrors();
             const lineup = faState.lineup.slice().sort((a, b) => FA_ORDER.indexOf(a.r) - FA_ORDER.indexOf(b.r) || a.n.localeCompare(b.n));
-            const rows = lineup.map(p => `<div class="fa-prow"><span class="fa-role">${p.r}</span><span class="fa-pname">${escapeHtml(p.n)}<small>${escapeHtml(p.tn)}</small></span><b class="fa-ppts">${faPts(p.k)}</b><button type="button" class="fa-tog rem" data-fa="remove" data-id="${escapeHtml(p.k)}">Togli</button></div>`).join('');
+            const rows = lineup.map(p => `<div class="fa-prow">${faFaceHtml(faFull(p))}<span class="fa-role">${p.r}</span><span class="fa-pname">${escapeHtml(p.n)}<small>${escapeHtml(p.tn)}</small></span><b class="fa-ppts">${faPts(p.k)}</b><button type="button" class="fa-tog rem" data-fa="remove" data-id="${escapeHtml(p.k)}">Togli</button></div>`).join('');
             const counts = ['P', 'D', 'C', 'A'].map(r => `${r} ${faState.lineup.filter(p => p.r === r).length}`).join(' · ');
             return `<section class="section"><div class="section-head"><h2>La tua squadra</h2><span class="count">${faState.lineup.length}/${FA_LIMITS.size}</span></div>
 <div class="fa-team">
@@ -3375,6 +3467,7 @@ ${rows || '<p class="fa-empty">Scegli i tuoi 11 titolari qui sotto.</p>'}
             const roles = ['ALL', 'P', 'D', 'C', 'A'];
             return `<section class="fa-head"><p class="fa-eyebrow">Serie A · Stagione 2026/27</p><h2 class="fa-title">Fantacalcio</h2>
 <p class="fa-sub">${escapeHtml(faState.user.email)} · <button type="button" class="fa-link" data-fa="logout">Esci</button></p></section>
+${faInviteHtml()}
 ${faTeamHtml()}
 <section class="section"><div class="section-head"><h2>Giocatori</h2><span class="count">${faState.players ? faState.players.length : ''}</span></div>
 <div class="fa-filters">${roles.map(r => `<button type="button" data-fa="role" data-id="${r}" aria-pressed="${faState.role === r ? 'true' : 'false'}">${r === 'ALL' ? 'Tutti' : FA_ROLE[r]}</button>`).join('')}</div>
@@ -4673,6 +4766,28 @@ ${faTeamHtml()}
                         const u = auth.currentUser;
                         if (!u || u.isAnonymous) throw new Error('accedi per salvare la squadra.');
                         await fs.setDoc(fs.doc(db, 'fantasy', u.uid), { ...data, t: fs.serverTimestamp() });
+                    },
+                    // Inviti: chi crea l'account con il link di un amico registra qui il proprio invito (una sola volta).
+                    // Ritorna true quando il link può essere dimenticato; false se va ritentato più tardi.
+                    async joinReferral(ref) {
+                        const u = auth.currentUser;
+                        if (!u || u.isAnonymous) return false;   // serve un account: il link resta salvato
+                        if (ref === u.uid) return true;          // il proprio link non conta
+                        try {
+                            await fs.setDoc(fs.doc(db, 'referrals', u.uid), { ref });
+                            return true;
+                        } catch (err) {
+                            return !!err && err.code === 'permission-denied';   // invito già registrato
+                        }
+                    },
+                    // Amici che si sono registrati con il tuo link (uid degli amici)
+                    async referralIds() {
+                        const u = auth.currentUser;
+                        if (!u || u.isAnonymous) return [];
+                        const snap = await fs.getDocs(fs.query(fs.collection(db, 'referrals'), fs.where('ref', '==', u.uid), fs.limit(500)));
+                        const ids = [];
+                        snap.forEach(d => ids.push(d.id));
+                        return ids;
                     },
                     async board() {
                         const snap = await fs.getDocs(fs.query(fs.collection(db, 'fantasy'), fs.limit(300)));

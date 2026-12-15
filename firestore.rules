@@ -52,5 +52,20 @@ service cloud.firestore {
         && request.resource.data.claimed.size() <= 5000
         && (resource == null || request.resource.data.wallet >= resource.data.wallet);
     }
+
+    // Inviti: chi crea l'account con il link di un amico scrive qui un solo documento (il proprio uid).
+    // Chi ha invitato legge solo gli inviti che portano il proprio uid; i crediti li assegna il suo account.
+    match /referrals/{uid} {
+      allow read: if request.auth != null && request.auth.uid == resource.data.ref;
+
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.keys().hasOnly(['ref'])
+        && request.resource.data.ref is string
+        && request.resource.data.ref.size() > 0
+        && request.resource.data.ref.size() <= 60
+        && request.resource.data.ref != uid;
+    }
   }
 }
